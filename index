@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>杏蘊社區守護隊｜居家修繕遊樂園 v6.0</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1e2d3a; --muted: #5a6c7a;
+    --navy: #1d3557; --teal: #2a9d8f; --gold: #c98a18; --danger: #c62828;
+    --safe: #2e7d32; --border: #ddd4c5; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 16px;
+  }
+  body.big-font { font-size: 19px; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--navy); color: #fff; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; }
+  .topbar small { color: #dce8f5; font-size: 12px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 18px; margin-bottom: 14px;
+  }
+  .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat-box { background: #f8f6f1; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+  .stat-box strong { display: block; font-size: 20px; color: var(--navy); }
+  .stat-box span { font-size: 13px; color: var(--muted); }
+  input[type="text"], textarea, select {
+    padding: 10px 12px; border-radius: 10px; border: 1.5px solid #c9beac; font-size: 15px; font-family: inherit;
+  }
+  input[type="text"] { min-width: 200px; }
+  .btn-primary { background: var(--teal); color: #fff; padding: 10px 15px; font-weight: 700; }
+  .btn-soft { background: #eef3f8; color: var(--navy); padding: 9px 13px; font-weight: 700; }
+  .btn-gold { background: #fff4dc; color: #7c4d00; border: 1px solid #ecc678; padding: 9px 13px; font-weight: 700; }
+  .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .floor-card {
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .floor-card.lit { border-color: var(--gold); background: #fffdf6; box-shadow: 0 6px 18px rgba(201, 138, 24, 0.12); }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #e8eef5; color: var(--navy); }
+  .tag.lamp { background: #ffe8a3; color: #6e4500; }
+  .floor-card h3 { margin: 0; font-size: 18px; color: var(--navy); }
+  .floor-card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { padding: 9px 14px; background: #ece6dc; color: var(--ink); font-weight: 700; }
+  .tab.active { background: var(--navy); color: #fff; }
+  .know-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px; }
+  .red-box { background: #fff5f5; border-left: 4px solid var(--danger); padding: 11px 13px; border-radius: 8px; margin-top: 10px; }
+  .choice-btn {
+    width: 100%; text-align: left; padding: 13px 15px; margin-bottom: 8px;
+    background: #fff; border: 1.5px solid #cbd5e1; font-weight: 700; color: var(--ink);
+  }
+  .choice-btn.ok { border-color: var(--safe); background: #e8f5e9; }
+  .choice-btn.no { border-color: var(--danger); background: #ffebee; }
+  .feedback { padding: 12px 14px; border-radius: 12px; background: #fff8e7; border: 1px solid #f3c669; margin-top: 8px; }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; background: #f8f6f2; border-radius: 10px; margin-bottom: 7px; cursor: pointer; }
+  .check-row input { width: 20px; height: 20px; accent-color: var(--teal); margin-top: 2px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; display: none; z-index: 50;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>杏蘊社區守護隊｜居家修繕遊樂園 v6.0</h1>
+    <small>免登入・無倒數・無排名｜點亮 1F～6F 窗燈，安心學修繕</small>
+  </div>
+  <div class="row-flex">
+    <button class="btn-gold" onclick="toggleFont()">🔍 特大字切換</button>
+    <button class="btn-soft" id="btnBack" style="display:none;" onclick="goHome()">← 回 6 層樓總覽</button>
+    <button class="btn-soft" onclick="copySummary()">📋 複製學習卡</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <div class="row-flex">
+      <div class="row-flex">
+        <label for="learnerName"><strong>學員／組別：</strong></label>
+        <input id="learnerName" type="text" maxlength="16" placeholder="例：科園里林阿嬤、3組家庭" />
+        <button class="btn-primary" onclick="saveName()">儲存</button>
+      </div>
+      <small style="color:var(--muted);">「省下叫修費」僅作趣味比喻，實際費用依現場報價為準。</small>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-box"><strong id="lampsStat">0 / 6 盞</strong><span>已點亮窗燈</span></div>
+      <div class="stat-box"><strong id="savedStat">NT$ 0</strong><span>累計省錢比喻（估算）</span></div>
+      <div class="stat-box"><strong id="checkStat">0 / 18 項</strong><span>回家檢查清單</span></div>
+    </div>
+  </section>
+
+  <section id="homeView">
+    <div class="grid-6" id="floorGrid"></div>
+
+    <section class="panel" style="margin-top:14px;">
+      <h3 style="margin:0 0 8px;color:var(--navy);">報修 3 寶填寫卡（遇到紅線就停手）</h3>
+      <div class="form-grid">
+        <input id="repArea" type="text" placeholder="樓層／空間（例：1F 客廳、4F 衛浴）" />
+        <input id="repAge" type="text" placeholder="屋齡與狀況（例：約20年、插座微熱）" />
+        <select id="repAction">
+          <option value="紅線停手叫師傅">判定：紅線停手叫師傅</option>
+          <option value="可評估自修後再確認">判定：可評估自修後再確認</option>
+        </select>
+      </div>
+      <textarea id="repNote" rows="2" style="width:100%;margin-top:8px;" placeholder="近照／遠照／5 秒影片重點筆記"></textarea>
+      <div class="row-flex" style="margin-top:8px;">
+        <button class="btn-soft" onclick="copyRepairCard()">複製報修 3 寶文字</button>
+        <button class="btn-soft" onclick="resetProgress()">清除本機紀錄</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="studyView" class="panel" style="display:none;">
+    <div class="row-flex" style="margin-bottom:10px;">
+      <h2 id="floorTitle" style="margin:0;color:var(--navy);"></h2>
+      <button class="btn-soft" onclick="speakFloor()">🔊 語音朗讀</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabKnow" onclick="switchTab('know')">1. 知識與紅線</button>
+      <button class="tab" id="tabGame" onclick="switchTab('game')">2. 情境練習（可重試）</button>
+      <button class="tab" id="tabCheck" onclick="switchTab('check')">3. 回家檢查</button>
+    </div>
+    <div id="tabBody"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const FLOORS = [
+  {
+    id: 0, floor: '1F', home: '林阿嬤家', game: '吃電怪獸斬擊戰', save: 800,
+    title: '用電安全與延長線防雷',
+    summary: '110V/15A 延長線上限 1650W，建議連續負載不超過 80%（約 1200–1300W）。電暖器、氣炸鍋、電鍋、吹風機等發熱電器請直插牆壁插座，不可綑綁使用。',
+    redline: '插座發黑、發燙、鬆動、有焦味或反覆跳電，立刻停手並請水電師傅檢修。',
+    question: '客廳延長線已插著小夜燈與手機充電，若要使用電暖器或氣炸鍋，哪種做法最安全？',
+    options: [
+      { text: '改插獨立牆壁插座，不與其他高耗電電器共用延長線', ok: true, tip: '正確！高發熱電器直插壁插能降低過載走火風險。' },
+      { text: '把延長線解開拉直後，再接上電暖器與吹風機', ok: false, tip: '拉直雖有助散熱，但總瓦數仍可能超過安全上限。' }
+    ],
+    checks: ['檢查延長線無綑綁或壓重物', '高發熱電器改插牆壁插座', '確認常用插頭與壁插無焦黑發燙']
+  },
+  {
+    id: 1, floor: '2F', home: '陳先生家', game: '止水帶大作戰', save: 700,
+    title: '水龍頭與蓮蓬頭簡易止漏',
+    summary: '先順時針關緊三角閥（止水栓）→ 開水龍頭洩壓 → 拆開清舊殘膠 → 順時針纏止洩帶約 5–10 圈（注意平口墊片）→ 鎖回後用乾衛生紙測漏。',
+    redline: '三角閥（止水栓）鏽死轉不動時切勿硬扳，改關總水開關並請師傅更換。',
+    question: '準備幫蓮蓬頭接頭重新纏止洩帶前，第一步應該先做什麼？',
+    options: [
+      { text: '先關緊三角閥（止水栓）並開水龍頭洩壓', ok: true, tip: '正確！先斷水與洩壓可避免拆開時噴水。' },
+      { text: '直接拿板手逆時針硬轉拆下', ok: false, tip: '未斷水或硬轉容易噴水，甚至把螺牙或閥件弄斷。' }
+    ],
+    checks: ['確認家中三角閥（止水栓）位置', '備妥止洩帶與常用止水墊片', '用乾衛生紙測試接縫是否滲水']
+  },
+  {
+    id: 2, floor: '3F', home: '張媽媽家', game: '水管清道夫', save: 900,
+    title: '洗手台排水疏通與存水彎',
+    summary: '採「物理優先、化學最後」。飾品掉入先墊盆、徒手旋開 P 型存水彎取出，裝回注意墊圈方向並放水測漏；嚴禁混用酸鹼清潔劑。',
+    redline: '多處排水孔同時倒灌冒水或管件脆裂，請停手通報。',
+    question: '耳環掉進洗手台排水孔，且下方有空間放臉盆時，較穩妥的做法是？',
+    options: [
+      { text: '墊好臉盆，徒手拆清 P 型存水彎並確認墊圈後裝回', ok: true, tip: '正確！先接水再徒手拆洗，較不易弄裂塑膠螺帽。' },
+      { text: '連續倒入大量強酸強鹼疏通劑沖洗', ok: false, tip: '化學藥劑無法取出金屬飾品，且有灼傷與管損風險。' }
+    ],
+    checks: ['確認水槽下方可放置接水盆', '準備物理毛髮疏通棒', '清潔劑分開存放不混用']
+  },
+  {
+    id: 3, floor: '4F', home: '王伯伯家', game: '水箱 SOP 實驗室', save: 850,
+    title: '馬桶水箱默默漏水查修',
+    summary: '可滴入食用色素或少量醬油靜置 10–15 分鐘觀察馬桶水面是否變色（測完立刻沖掉）。水箱蓋平放乾燥地面，拉桿鐵鍊留微鬆緩衝。',
+    redline: '馬桶瓷器有裂痕、底座與地板接縫滲水或進水底螺母漏水，請叫師傅。',
+    question: '調整馬桶水箱拉桿鐵鍊時，哪種狀態最適合？',
+    options: [
+      { text: '留自然微鬆緩衝，讓止水皮能完整貼合出水口', ok: true, tip: '正確！過緊會拉起止水皮造成長流，過鬆則拉不動。' },
+      { text: '死命拉緊綁死，確保完全不會晃動', ok: false, tip: '拉太緊容易讓止水皮懸空漏水。' }
+    ],
+    checks: ['完成一次色素或醬油測漏並沖洗', '水箱蓋平放不靠牆或疊放', '確認馬桶底座乾燥無裂痕']
+  },
+  {
+    id: 4, floor: '5F', home: '居家防災站', game: '暗夜停電星光跑酷', save: 1000,
+    title: '停電跳電黃金 10 分鐘應變',
+    summary: '停電先坐穩防跌、拿手電筒、拔高耗電插頭防復電突波、留 1 盞客廳燈作復電訊號。自家跳電拔除高耗電電器後，開關 OFF 再推 ON 只試一次。台電 1911、台水 1910。',
+    redline: '配電箱推回 ON 立刻再跳脫、有焦味或積水淹近插座，切勿徒手處理。',
+    question: '自家配電箱跳電，推回 ON 後立刻再次跳脫，下一步該怎麼做？',
+    options: [
+      { text: '停止再推，拍下配電箱與迴路資訊請水電師傅檢修', ok: true, tip: '正確！反覆跳脫代表可能短路或漏電，只試一次即停手。' },
+      { text: '用膠帶固定開關或連續推十次看看', ok: false, tip: '強行復電會增加電線走火風險。' }
+    ],
+    checks: ['固定位置備妥有電手電筒', '記下 1911 與 1910 聯絡資訊', '與家人確認停電先拔哪些插頭']
+  },
+  {
+    id: 5, floor: '6F', home: '社區主委室', game: '終極紅線快斬賽', save: 1500,
+    title: '紅線總評估與高效報修 3 寶',
+    summary: '遇到超出自修範圍的狀況立刻停手，並準備「報修 3 寶」：① 故障近遠照 ② 5 秒滴水或異音影片 ③ 告知屋齡、樓層與症狀。',
+    redline: '五大紅線（焦黑發燙／反覆跳電、鏽死轉不動、牆內滲水、多處倒灌、底座滲水或瓷裂）一律叫師傅。',
+    question: '打電話報修前，哪一組資訊最能幫助師傅初步判斷？',
+    options: [
+      { text: '近照、遠照、5 秒影片，加上屋齡與樓層說明', ok: true, tip: '正確！清楚的影像與建物背景可減少誤判。' },
+      { text: '只說「家裡怪怪的，你自己來猜」', ok: false, tip: '缺乏線索會拉長排查時間。' }
+    ],
+    checks: ['與家人約定紅線不逞強', '手機存好可信任師傅聯絡方式', '練習拍一張水電位置近遠照']
+  }
+];
+
+const store = {
+  lit: JSON.parse(localStorage.getItem('xy_v60_lit') || '{}'),
+  checks: JSON.parse(localStorage.getItem('xy_v60_checks') || '{}'),
+  name: localStorage.getItem('xy_v60_name') || '',
+  big: localStorage.getItem('xy_v60_big') === '1'
+};
+let activeId = 0;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function persist() {
+  localStorage.setItem('xy_v60_lit', JSON.stringify(store.lit));
+  localStorage.setItem('xy_v60_checks', JSON.stringify(store.checks));
+  localStorage.setItem('xy_v60_name', store.name);
+  localStorage.setItem('xy_v60_big', store.big ? '1' : '0');
+}
+function toggleFont() {
+  store.big = !store.big;
+  document.body.classList.toggle('big-font', store.big);
+  persist();
+  toast(store.big ? '已開啟特大字模式' : '已恢復標準字體');
+}
+function saveName() {
+  store.name = document.getElementById('learnerName').value.trim().slice(0, 16);
+  persist();
+  toast(store.name ? `已儲存：${store.name}` : '已清除名稱');
+}
+function updateStats() {
+  const litCount = FLOORS.filter(f => store.lit[f.id]).length;
+  const saved = FLOORS.reduce((sum, f) => sum + (store.lit[f.id] ? f.save : 0), 0);
+  const checks = Object.values(store.checks).filter(Boolean).length;
+  document.getElementById('lampsStat').textContent = `${litCount} / 6 盞`;
+  document.getElementById('savedStat').textContent = `NT$ ${saved.toLocaleString()}`;
+  document.getElementById('checkStat').textContent = `${checks} / 18 項`;
+}
+function renderHome() {
+  document.body.classList.toggle('big-font', store.big);
+  document.getElementById('learnerName').value = store.name;
+  updateStats();
+  document.getElementById('floorGrid').innerHTML = FLOORS.map(f => {
+    const isLit = !!store.lit[f.id];
+    return `
+      <div class="floor-card ${isLit ? 'lit' : ''}">
+        <div class="badge-row">
+          <span class="tag">${f.floor} ${f.home}</span>
+          <span class="tag ${isLit ? 'lamp' : ''}">${isLit ? '💡 窗燈已亮' : '🕯️ 待點亮'}</span>
+        </div>
+        <h3>${f.title}</h3>
+        <p>${f.game}・估算比喻 NT$ ${f.save.toLocaleString()}</p>
+        <button class="btn-primary" onclick="openFloor(${f.id})">${isLit ? '再次複習' : '進入學習'}</button>
+      </div>
+    `;
+  }).join('');
+}
+function openFloor(id) {
+  activeId = id;
+  document.getElementById('homeView').style.display = 'none';
+  document.getElementById('studyView').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'inline-block';
+  document.getElementById('floorTitle').textContent = `${FLOORS[id].floor} ${FLOORS[id].home}｜${FLOORS[id].title}`;
+  switchTab('know');
+}
+function goHome() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById('studyView').style.display = 'none';
+  document.getElementById('homeView').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'none';
+  renderHome();
+}
+function switchTab(tab) {
+  ['know', 'game', 'check'].forEach(t => document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab));
+  const f = FLOORS[activeId];
+  const body = document.getElementById('tabBody');
+  if (tab === 'know') {
+    body.innerHTML = `<div class="know-card"><p><strong>核心知識：</strong>${f.summary}</p><div class="red-box"><strong>安全紅線：</strong>${f.redline}</div></div>`;
+  } else if (tab === 'game') {
+    body.innerHTML = `
+      <p><strong>${f.game}：</strong>${f.question}</p>
+      ${f.options.map((o, i) => `<button class="choice-btn" id="opt-${i}" onclick="answerFloor(${i})">${o.text}</button>`).join('')}
+      <div id="gameFb"></div>
+    `;
+  } else {
+    body.innerHTML = f.checks.map((txt, idx) => {
+      const k = `${f.id}-${idx}`;
+      return `<label class="check-row"><input type="checkbox" ${store.checks[k] ? 'checked' : ''} onchange="toggleCheck('${k}', this.checked)" /><span>${txt}</span></label>`;
+    }).join('');
+  }
+}
+function answerFloor(idx) {
+  const f = FLOORS[activeId];
+  const o = f.options[idx];
+  f.options.forEach((_, i) => {
+    const el = document.getElementById('opt-' + i);
+    el.classList.remove('ok', 'no');
+    if (i === idx) el.classList.add(o.ok ? 'ok' : 'no');
+  });
+  document.getElementById('gameFb').innerHTML = `<div class="feedback">${o.tip}</div>`;
+  if (o.ok) {
+    store.lit[activeId] = true;
+    persist();
+    updateStats();
+    toast(`💡 已點亮 ${f.floor} 窗燈！`);
+  }
+}
+function toggleCheck(key, val) {
+  store.checks[key] = val;
+  persist();
+  updateStats();
+}
+function speakFloor() {
+  if (!('speechSynthesis' in window)) { toast('此裝置不支援語音朗讀'); return; }
+  window.speechSynthesis.cancel();
+  const f = FLOORS[activeId];
+  const msg = new SpeechSynthesisUtterance(`${f.floor} ${f.home}，${f.title}。${f.summary}。安全紅線：${f.redline}`);
+  msg.lang = 'zh-TW'; msg.rate = 0.9;
+  window.speechSynthesis.speak(msg);
+}
+function copySummary() {
+  const litCount = FLOORS.filter(f => store.lit[f.id]).length;
+  const saved = FLOORS.reduce((sum, f) => sum + (store.lit[f.id] ? f.save : 0), 0);
+  const checks = Object.values(store.checks).filter(Boolean).length;
+  const text = `【杏蘊社區守護隊・v6.0 學習卡】\n學員：${store.name || '未填寫'}\n點亮窗燈：${litCount}/6\n累計省錢比喻：NT$ ${saved.toLocaleString()}（估算）\n回家檢查清單：${checks}/18`;
+  navigator.clipboard?.writeText(text).then(() => toast('已複製學習卡')).catch(() => toast('請手動複製'));
+}
+function copyRepairCard() {
+  const area = document.getElementById('repArea').value.trim() || '未填寫';
+  const age = document.getElementById('repAge').value.trim() || '未填寫';
+  const action = document.getElementById('repAction').value;
+  const note = document.getElementById('repNote').value.trim() || '無';
+  const text = `【報修 3 寶紀錄】\n1. 樓層／空間：${area}\n2. 屋齡與狀況：${age}\n3. 影像／備註：${note}\n判定：${action}`;
+  navigator.clipboard?.writeText(text).then(() => toast('已複製報修 3 寶')).catch(() => toast('請手動複製'));
+}
+function resetProgress() {
+  if (!confirm('確定要清除本機的窗燈與檢查紀錄嗎？')) return;
+  store.lit = {}; store.checks = {}; persist(); renderHome(); toast('已清除本機紀錄');
+}
+renderHome();
+</script>
+</body>
+</html>
